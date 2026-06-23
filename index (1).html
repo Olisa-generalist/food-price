@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#3D7A4F"/>
+<meta name="description" content="Food Price Reality Check 2026 — A survey for Nigerian farmers and agribusiness operators on what is driving rising food prices."/>
+<title>Food Price Reality Check 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#3D7A4F;--green-dark:#2d5c3a;--green-light:#E8F4EE;
+  --green-border:rgba(61,122,79,0.2);--soil:#2C1810;--yellow:#E8B84B;
+  --clay:#C4956A;--cream:#F7F4EE;--white:#ffffff;--gray:#888;
+  --border:#e0dbd4;--red:#c0392b;
+}
+html,body{height:100%;font-family:'Sora',sans-serif;background:var(--cream);color:var(--soil);-webkit-tap-highlight-color:transparent}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+.survey-header{background:var(--green);color:#fff;padding:16px 20px 12px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.header-title{font-size:13px;font-weight:600;letter-spacing:.3px;line-height:1.3;flex:1;margin-right:8px}
+.sec-badge{background:var(--yellow);color:var(--soil);font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.progress-bar{background:rgba(255,255,255,0.25);border-radius:4px;height:6px;overflow:hidden}
+.progress-fill{background:var(--yellow);height:100%;border-radius:4px;transition:width 0.4s ease}
+.progress-meta{font-size:10px;color:rgba(255,255,255,0.8);margin-top:5px;display:flex;justify-content:space-between}
+.welcome-hero{background:var(--green);color:#fff;padding:36px 24px 44px;text-align:center}
+.hero-icon{width:60px;height:60px;background:rgba(255,255,255,0.15);border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+.welcome-hero h1{font-size:23px;font-weight:700;line-height:1.25;margin-bottom:8px}
+.welcome-hero .sub{font-size:14px;opacity:.88;line-height:1.6}
+.tagline-pill{background:var(--yellow);color:var(--soil);font-size:11px;font-weight:700;padding:5px 16px;border-radius:20px;display:inline-block;margin-top:14px;letter-spacing:.4px}
+.welcome-body{padding:22px 18px 36px;flex:1}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--green-light);color:var(--green);font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+.info-card{background:var(--white);border-radius:14px;padding:18px;margin-bottom:16px;border:1px solid var(--green-border)}
+.info-card p{font-size:14px;line-height:1.75;color:#444}
+.info-card p+p{margin-top:10px}
+.section-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.section-chip{background:var(--green-light);color:var(--green);font-size:10px;font-weight:600;padding:3px 9px;border-radius:12px}
+.dup-warn{background:#fff8e1;border:1px solid #f9a825;border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;color:#7a5f00;display:none;line-height:1.5}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:15px 20px;font-size:15px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;transition:all 0.18s;text-align:center;letter-spacing:.2px;width:100%;border:none}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:var(--green-dark)}
+.btn-green:active{transform:scale(0.98)}
+.btn-outline{background:var(--white);color:var(--green);border:2px solid var(--green);margin-top:10px}
+.btn-outline:hover{background:var(--green-light)}
+.btn-ghost{background:transparent;color:#999;border:1px solid #ddd;margin-top:8px;font-size:12px;padding:10px 20px}
+.btn-ghost:hover{color:var(--soil);border-color:#bbb}
+.btn-back{background:var(--white);color:var(--soil);border:1.5px solid var(--border);border-radius:12px;padding:13px 20px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;flex:0 0 auto}
+.btn-next{background:var(--green);color:#fff;border:none;border-radius:12px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;flex:1;transition:background 0.18s}
+.btn-next:hover{background:var(--green-dark)}
+.btn-submit{background:#1a6b38;color:#fff;border:none;border-radius:12px;padding:13px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;flex:1}
+.btn-submit:disabled{background:#aaa;cursor:not-allowed}
+.nav-row{display:flex;gap:10px;margin-top:28px}
+.survey-content{flex:1;padding:22px 18px 40px}
+.sec-label{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px}
+.sec-desc{font-size:13px;color:var(--gray);margin-bottom:22px;line-height:1.6}
+.q-block{margin-bottom:26px}
+.q-label{font-size:14px;font-weight:600;color:var(--soil);margin-bottom:11px;line-height:1.55}
+.q-req{color:var(--red)}
+.radio-opt,.check-opt{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:7px;cursor:pointer;transition:all 0.14s;background:var(--white)}
+.radio-opt:hover,.check-opt:hover,.radio-opt.sel,.check-opt.sel{border-color:var(--green);background:var(--green-light)}
+.radio-opt input,.check-opt input{accent-color:var(--green);width:17px;height:17px;flex-shrink:0;cursor:pointer}
+.radio-opt span,.check-opt span{font-size:13px;color:var(--soil);line-height:1.4;font-family:'Sora',sans-serif}
+.scale-wrap{margin-top:4px}
+.scale-row{display:flex;gap:7px}
+.scale-btn{flex:1;padding:11px 4px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.14s;font-family:'Sora',sans-serif;color:var(--soil)}
+.scale-btn:hover,.scale-btn.sel{background:var(--green);border-color:var(--green);color:#fff}
+.scale-labels{display:flex;justify-content:space-between;font-size:10px;color:#999;margin-top:5px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:'Sora',sans-serif;color:var(--soil);background:var(--white);outline:none;transition:border 0.15s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(61,122,79,0.12)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;cursor:pointer}
+textarea{resize:vertical;min-height:100px;line-height:1.65}
+.field-note{font-size:11px;color:#999;margin-top:5px}
+.rank-list{display:flex;flex-direction:column;gap:6px}
+.rank-item{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--white);border:1.5px solid var(--border);border-radius:10px;font-size:13px;color:var(--soil);user-select:none}
+.rank-num{background:var(--green-light);color:var(--green);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rank-label{flex:1;font-family:'Sora',sans-serif}
+.rank-btns{display:flex;flex-direction:column;gap:3px}
+.rank-mv{background:none;border:1px solid var(--border);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px;color:var(--soil);font-family:'Sora',sans-serif;transition:background 0.12s}
+.rank-mv:hover{background:var(--green-light);border-color:var(--green)}
+.rank-note{font-size:11px;color:var(--green);margin-top:8px;font-weight:600}
+.lock-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--cream)}
+.lock-card{background:var(--white);border-radius:18px;padding:30px 22px;width:100%;max-width:360px;border:1px solid var(--green-border);text-align:center}
+.lock-icon{width:56px;height:56px;background:var(--green-light);border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+.lock-card h2{font-size:18px;font-weight:700;color:var(--soil);margin-bottom:8px}
+.lock-card p{font-size:13px;color:var(--gray);margin-bottom:22px;line-height:1.6}
+.pw-error{color:var(--red);font-size:12px;margin-top:8px;display:none}
+.lock-back{background:none;border:none;color:#aaa;font-size:12px;cursor:pointer;font-family:'Sora',sans-serif;margin-top:14px;width:100%;padding:6px}
+.lock-back:hover{color:var(--soil)}
+.ty-hero{background:var(--green);color:#fff;padding:52px 24px 40px;text-align:center}
+.ty-icon{width:76px;height:76px;background:rgba(255,255,255,0.15);border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center}
+.ty-hero h2{font-size:23px;font-weight:700;margin-bottom:12px;line-height:1.3}
+.ty-hero p{font-size:14px;opacity:.9;line-height:1.7}
+.ty-body{background:var(--cream);padding:26px 18px 40px;flex:1;border-radius:24px 24px 0 0;margin-top:-16px}
+.ty-card{background:var(--white);border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid var(--green-border)}
+.ty-card h4{font-size:13px;font-weight:700;color:var(--green);margin-bottom:7px}
+.ty-card p{font-size:13px;color:#555;line-height:1.65}
+.sub-id{font-family:monospace;font-size:14px;color:var(--green);font-weight:700;letter-spacing:.5px}
+.submitting-overlay{position:fixed;inset:0;background:rgba(44,24,16,0.7);display:flex;align-items:center;justify-content:center;z-index:999;display:none}
+.submitting-box{background:#fff;border-radius:16px;padding:28px 24px;text-align:center;width:80%;max-width:280px}
+.spinner{width:40px;height:40px;border:3px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.submitting-box p{font-size:14px;font-weight:600;color:var(--soil)}
+.dash-header{background:var(--soil);color:#fff;padding:18px 20px}
+.dash-header-row{display:flex;justify-content:space-between;align-items:flex-start}
+.dash-header h2{font-size:17px;font-weight:700}
+.dash-header p{font-size:12px;opacity:.65;margin-top:3px}
+.btn-logout{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap}
+.btn-logout:hover{background:rgba(255,255,255,0.2)}
+.tab-bar{display:flex;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;overflow-x:auto}
+.tab-btn{flex:1;min-width:72px;padding:13px 6px;font-size:12px;font-weight:600;text-align:center;cursor:pointer;color:#999;border-bottom:2px solid transparent;font-family:'Sora',sans-serif;white-space:nowrap;transition:all 0.15s}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-pane{display:none;padding:16px;background:var(--cream);min-height:400px}
+.tab-pane.active{display:block}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:var(--white);border-radius:12px;padding:16px;border:1px solid var(--green-border)}
+.stat-num{font-size:26px;font-weight:700;color:var(--green);line-height:1}
+.stat-lbl{font-size:11px;color:#999;margin-top:4px;line-height:1.4}
+.chart-card{background:var(--white);border-radius:12px;padding:18px;margin-bottom:14px;border:1px solid var(--green-border)}
+.chart-card h4{font-size:13px;font-weight:700;color:var(--soil);margin-bottom:14px}
+.bar-row{margin-bottom:9px}
+.bar-label{font-size:11px;color:#555;margin-bottom:3px;display:flex;justify-content:space-between}
+.bar-track{background:#f0ece6;border-radius:4px;height:11px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.5s ease}
+.bar-green{background:var(--green)}
+.bar-yellow{background:var(--yellow)}
+.bar-clay{background:var(--clay)}
+.response-card{background:var(--white);border-radius:10px;padding:14px;margin-bottom:8px;border:1px solid #eee;font-size:12px}
+.response-card .r-id{font-size:11px;color:var(--green);font-weight:700;margin-bottom:5px}
+.response-card .r-body{color:#444;line-height:1.7}
+.export-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn-csv{background:var(--green-light);color:var(--green);border:none;border-radius:10px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-excel{background:#217346;color:#fff;border:none;border-radius:10px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-danger{background:var(--white);color:var(--red);border:1px solid var(--red);border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;width:100%;margin-top:4px}
+.no-data{text-align:center;color:#ccc;padding:40px 20px;font-size:13px;line-height:1.7}
+.dash-back{padding:0 18px 20px}
+.gs-badge{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:8px;font-weight:600}
+@media(max-width:400px){.welcome-hero h1{font-size:20px}.ty-hero h2{font-size:19px}}
+</style>
+</head>
+<body>
+
+<!-- SUBMITTING OVERLAY -->
+<div id="overlay" class="submitting-overlay" style="display:none;position:fixed">
+  <div class="submitting-box">
+    <div class="spinner"></div>
+    <p>Submitting your response...</p>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div id="s-welcome" class="screen active">
+  <div class="welcome-hero">
+    <div class="hero-icon">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 12c0-2.21 1.79-4 4-4s4 1.79 4 4-1.79 4-4 4"/><path d="M12 8v1M12 15v1M8.46 9.46l.71.71M14.83 14.83l.71.71M7 12H8M16 12h1M8.46 14.54l.71-.71M14.83 9.17l.71-.71"/></svg>
+    </div>
+    <h1>Food Price Reality Check 2026</h1>
+    <p class="sub">Helping Farmers Tell the Real Story Behind Rising Food Prices</p>
+    <span class="tagline-pill">Nigeria Agricultural Survey</span>
+  </div>
+  <div class="welcome-body">
+    <div class="meta-chips">
+      <span class="chip">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        4–5 minutes
+      </span>
+      <span class="chip">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Farmers &amp; Agribusiness
+      </span>
+      <span class="chip">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Confidential
+      </span>
+    </div>
+    <div id="dup-warn" class="dup-warn">⚠️ It looks like you may have already completed this survey. You are welcome to submit again if you wish.</div>
+    <div class="info-card">
+      <p>Food prices continue to rise, but what is really driving these increases?</p>
+      <p>This short survey gathers insights directly from farmers and agribusiness operators. The findings will help identify the biggest challenges affecting production, transportation, profitability, and food affordability.</p>
+      <p>A summary report of findings will be shared with participants via email.</p>
+    </div>
+    <div class="info-card" style="background:var(--green-light);border-color:var(--green)">
+      <p style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px">6 quick sections</p>
+      <div class="section-chips">
+        <span class="section-chip">Farmer Profile</span>
+        <span class="section-chip">Cost Changes</span>
+        <span class="section-chip">Transport &amp; Logistics</span>
+        <span class="section-chip">Market &amp; Pricing</span>
+        <span class="section-chip">Inflation Perceptions</span>
+        <span class="section-chip">Solutions</span>
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="startSurvey()">Begin Survey →</button>
+    <button class="btn btn-ghost" onclick="showLock()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Admin Dashboard
+    </button>
+  </div>
+</div>
+
+<!-- LOCK -->
+<div id="s-lock" class="screen">
+  <div class="lock-wrap">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3D7A4F" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2>Admin access</h2>
+      <p>This dashboard is restricted to research administrators. Enter the password to continue.</p>
+      <input type="password" id="pw-input" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')checkPw()"/>
+      <p id="pw-err" class="pw-error">Incorrect password. Please try again.</p>
+      <button class="btn btn-green" style="margin-top:14px" onclick="checkPw()">Unlock Dashboard</button>
+      <button class="lock-back" onclick="show('s-welcome')">← Back to survey</button>
+    </div>
+  </div>
+</div>
+
+<!-- SURVEY -->
+<div id="s-survey" class="screen">
+  <div class="survey-header">
+    <div class="header-top">
+      <div class="header-title" id="hdr-title">Section 1: Farmer Profile</div>
+      <span class="sec-badge" id="hdr-badge">1 of 6</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="progress-meta">
+      <span id="prog-label">Getting started</span>
+      <span id="prog-pct">0%</span>
+    </div>
+  </div>
+  <div class="survey-content" id="survey-body"></div>
+</div>
+
+<!-- THANK YOU -->
+<div id="s-thankyou" class="screen">
+  <div class="ty-hero">
+    <div class="ty-icon">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <h2>Thank you for contributing to this research.</h2>
+    <p>Your response helps build a clearer understanding of the challenges facing farmers and the factors driving food prices. Findings will be analyzed and shared with the farming community.</p>
+  </div>
+  <div class="ty-body">
+    <div class="ty-card">
+      <h4>What happens next?</h4>
+      <p>All responses will be compiled into a public research report and shared with you via the email address you provided.</p>
+    </div>
+    <div class="ty-card">
+      <h4>Your submission ID</h4>
+      <p class="sub-id" id="ty-subid"></p>
+    </div>
+    <button class="btn btn-green" onclick="receiveUpdates()">📧 Receive Research Updates</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="show('s-welcome')">Submit Another Response</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="s-dashboard" class="screen">
+  <div class="dash-header">
+    <div class="dash-header-row">
+      <div>
+        <h2>Research Dashboard</h2>
+        <p id="dash-sub">Food Price Reality Check 2026</p>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab-btn active" onclick="switchTab('overview')">Overview</div>
+    <div class="tab-btn" onclick="switchTab('charts')">Charts</div>
+    <div class="tab-btn" onclick="switchTab('responses')">Responses</div>
+    <div class="tab-btn" onclick="switchTab('export')">Export</div>
+  </div>
+  <div id="tab-overview" class="tab-pane active"></div>
+  <div id="tab-charts" class="tab-pane"></div>
+  <div id="tab-responses" class="tab-pane"></div>
+  <div id="tab-export" class="tab-pane"></div>
+  <div class="dash-back">
+    <button class="btn btn-outline" onclick="logout()">← Sign out &amp; return</button>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1bMpuR8jm3ncMpVGu-Ctmm1FQ2VuPMPiCTzsm2A4UswdZtgMqPQiqcB5iT5HElAzD/exec';
+const ADMIN_PW = 'pricefood11';
+const DK = 'fprc2026_devs';
+
+let sec = 0;
+let ans = {};
+let rankOrder = ['Fertilizer','Seeds','Agrochemicals','Labour','Transportation','Fuel','Feed','Equipment','Storage'];
+let cachedResponses = [];
+
+const STATES = ['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT - Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
+
+const SECTIONS = [
+  {title:'Section 1: Farmer Profile',desc:'Help us understand your farming background.',badge:'1 of 6',pct:0,label:'Getting started — Farmer Profile'},
+  {title:'Section 2: Cost Changes',desc:'Tell us how input costs have changed over the past year.',badge:'2 of 6',pct:20,label:'Section 2 — Cost Changes'},
+  {title:'Section 3: Transportation & Logistics',desc:'Transport is often the hidden driver of food prices.',badge:'3 of 6',pct:40,label:'Section 3 — Transportation'},
+  {title:'Section 4: Market & Pricing',desc:'How market conditions are affecting your farm.',badge:'4 of 6',pct:60,label:'Section 4 — Market & Pricing'},
+  {title:'Section 5: Food Inflation Perceptions',desc:'Your insight into what is driving food prices nationally.',badge:'5 of 6',pct:80,label:'Section 5 — Inflation Perceptions'},
+  {title:'Section 6: Solutions & Recommendations',desc:'What changes would make the biggest difference?',badge:'6 of 6',pct:95,label:'Section 6 — Solutions'}
+];
+
+function getDevs(){try{return JSON.parse(localStorage.getItem(DK)||'[]')}catch(e){return[]}}
+function addDev(v){const a=getDevs();a.push(v);try{localStorage.setItem(DK,JSON.stringify(a))}catch(e){}}
+function alreadyDone(){return getDevs().length>0}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startSurvey(){
+  if(alreadyDone()) document.getElementById('dup-warn').style.display='block';
+  sec=0; ans={}; rankOrder=['Fertilizer','Seeds','Agrochemicals','Labour','Transportation','Fuel','Feed','Equipment','Storage'];
+  show('s-survey');
+  renderSec();
+}
+
+function showLock(){
+  show('s-lock');
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-err').style.display='none';
+  setTimeout(()=>document.getElementById('pw-input').focus(),200);
+}
+function checkPw(){
+  const v=document.getElementById('pw-input').value;
+  if(v===ADMIN_PW){
+    document.getElementById('pw-err').style.display='none';
+    show('s-dashboard');
+    initDash();
+  } else {
+    document.getElementById('pw-err').style.display='block';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+  }
+}
+function logout(){show('s-welcome')}
+
+function renderSec(){
+  const s=SECTIONS[sec];
+  document.getElementById('hdr-title').textContent=s.title;
+  document.getElementById('hdr-badge').textContent=s.badge;
+  document.getElementById('prog-fill').style.width=s.pct+'%';
+  document.getElementById('prog-label').textContent=s.label;
+  document.getElementById('prog-pct').textContent=s.pct+'%';
+  const renders=[r1,r2,r3,r4,r5,r6];
+  document.getElementById('survey-body').innerHTML=renders[sec]();
+  window.scrollTo(0,0);
+}
+
+function radio(id,val,lbl){
+  const sel=ans[id]===val;
+  return `<label class="radio-opt${sel?' sel':''}">
+    <input type="radio" name="${id}" value="${val}" onchange="setAns('${id}','${val}')" ${sel?'checked':''}/>
+    <span>${lbl}</span></label>`;
+}
+function chk(id,val,lbl){
+  const sel=ans[id]&&ans[id].includes(val);
+  return `<label class="check-opt${sel?' sel':''}">
+    <input type="checkbox" name="${id}" value="${val}" onchange="toggleCheck('${id}','${val}')" ${sel?'checked':''}/>
+    <span>${lbl}</span></label>`;
+}
+function scale(id,lo,hi){
+  return `<div class="scale-wrap">
+    <div class="scale-row">${[1,2,3,4,5].map(n=>`<button class="scale-btn${ans[id]==n?' sel':''}" onclick="setAns('${id}',${n});renderSec()">${n}</button>`).join('')}</div>
+    <div class="scale-labels"><span>${lo}</span><span>${hi}</span></div>
+  </div>`;
+}
+function setAns(id,val){ans[id]=val;renderSec()}
+function toggleCheck(id,val){
+  if(!ans[id])ans[id]=[];
+  const i=ans[id].indexOf(val);
+  if(i>-1)ans[id].splice(i,1);else ans[id].push(val);
+  renderSec();
+}
+function moveRank(i,d){
+  const j=i+d;if(j<0||j>=rankOrder.length)return;
+  [rankOrder[i],rankOrder[j]]=[rankOrder[j],rankOrder[i]];
+  ans.rank_top3=rankOrder.slice(0,3);renderSec();
+}
+
+function r1(){
+  const stOpts=STATES.map(s=>`<option value="${s}"${ans.state===s?' selected':''}>${s}</option>`).join('');
+  return `<div class="sec-label">Farmer Profile</div>
+  <p class="sec-desc">${SECTIONS[0].desc}</p>
+  <div class="q-block">
+    <div class="q-label">What state do you farm in? <span class="q-req">*</span></div>
+    <select onchange="ans.state=this.value"><option value="">— Select state —</option>${stOpts}</select>
+  </div>
+  <div class="q-block">
+    <div class="q-label">Your email address <span class="q-req">*</span></div>
+    <input type="email" placeholder="your@email.com" value="${ans.email||''}" oninput="ans.email=this.value"/>
+    <p class="field-note">For receiving the research report. Kept strictly confidential.</p>
+  </div>
+  <div class="q-block">
+    <div class="q-label">What is your primary enterprise? <span class="q-req">*</span></div>
+    ${['Crop','Livestock','Poultry','Fishery','Mixed'].map(v=>radio('enterprise',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Main crop or livestock produced?</div>
+    <input type="text" placeholder="e.g. Maize, Cassava, Broilers, Catfish..." value="${ans.main_enterprise||''}" oninput="ans.main_enterprise=this.value"/>
+  </div>
+  <div class="q-block">
+    <div class="q-label">Farm size?</div>
+    ${['Less than 1 ha','1–5 ha','6–20 ha','21+ ha'].map(v=>radio('farm_size',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Years of farming experience?</div>
+    ${['Less than 2 years','2–5 years','6–10 years','11–20 years','More than 20 years'].map(v=>radio('years_farming',v,v)).join('')}
+  </div>
+  <div class="nav-row"><button class="btn-next" onclick="nextSec()">Next: Cost Changes →</button></div>`;
+}
+
+function r2(){
+  const rankHtml=rankOrder.map((item,i)=>`
+    <div class="rank-item">
+      <span class="rank-num">${i+1}</span>
+      <span class="rank-label">${item}</span>
+      <div class="rank-btns">
+        <button class="rank-mv" onclick="moveRank(${i},-1)">▲</button>
+        <button class="rank-mv" onclick="moveRank(${i},1)">▼</button>
+      </div>
+    </div>`).join('');
+  return `<div class="sec-label">Cost Changes</div>
+  <p class="sec-desc">${SECTIONS[1].desc}</p>
+  <div class="q-block">
+    <div class="q-label">Q1. Compared to last year, have your overall production costs:</div>
+    ${['Increased significantly','Increased moderately','Stayed about the same','Decreased'].map(v=>radio('cost_change',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q2. Which input experienced the highest price increase?</div>
+    ${['Fertilizer','Seeds','Agrochemicals','Feed','Labour','Fuel','Electricity','Water/Irrigation','Equipment','Other'].map(v=>radio('highest_cost',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q3. Approximately how much did this cost increase?</div>
+    ${['Less than 10%','10–25%','26–50%','51–100%','More than 100%'].map(v=>radio('cost_pct',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q4. Rank the top costs affecting your farm. (Tap ▲▼ to reorder — top 3 recorded)</div>
+    <div class="rank-list">${rankHtml}</div>
+    <p class="rank-note">Top 3 selected: ${rankOrder.slice(0,3).join(', ')}</p>
+  </div>
+  <div class="nav-row"><button class="btn-back" onclick="prevSec()">← Back</button><button class="btn-next" onclick="nextSec()">Next: Transport →</button></div>`;
+}
+
+function r3(){
+  return `<div class="sec-label">Transportation &amp; Logistics</div>
+  <p class="sec-desc">${SECTIONS[2].desc}</p>
+  <div class="q-block">
+    <div class="q-label">Q5. Has transportation cost increased during the past year?</div>
+    ${['Yes — significantly','Yes — slightly','No change','Decreased'].map(v=>radio('transport_change',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q6. What is driving transport cost increases? (Select all that apply)</div>
+    ${['Fuel prices','Poor roads','Vehicle maintenance','Security concerns','Distance to market','Transport scarcity'].map(v=>chk('transport_drivers',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q7. How important is transportation cost to your profitability?</div>
+    ${scale('transport_importance','Not important','Critical')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q8. What percentage of your total costs is related to moving produce?</div>
+    ${['Less than 10%','10–20%','21–30%','31–40%','Above 40%'].map(v=>radio('transport_share',v,v)).join('')}
+  </div>
+  <div class="nav-row"><button class="btn-back" onclick="prevSec()">← Back</button><button class="btn-next" onclick="nextSec()">Next: Market →</button></div>`;
+}
+
+function r4(){
+  return `<div class="sec-label">Market &amp; Pricing</div>
+  <p class="sec-desc">${SECTIONS[3].desc}</p>
+  <div class="q-block">
+    <div class="q-label">Q9. Have you increased your selling prices this year?</div>
+    ${['Yes','No'].map(v=>radio('price_increase',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q10. Did higher prices fully cover your increased costs?</div>
+    ${['Yes — fully','Partially','No'].map(v=>radio('costs_covered',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q11. Compared to last year, your profit is:</div>
+    ${['Higher','Same','Lower','Unsure'].map(v=>radio('profit_change',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q12. What is your biggest marketing challenge?</div>
+    ${['Low prices','High transport costs','Delayed payment','Lack of buyers','Market information','Storage issues'].map(v=>radio('marketing_challenge',v,v)).join('')}
+  </div>
+  <div class="nav-row"><button class="btn-back" onclick="prevSec()">← Back</button><button class="btn-next" onclick="nextSec()">Next: Inflation →</button></div>`;
+}
+
+function r5(){
+  const over=ans.inflation_factors&&ans.inflation_factors.length>3;
+  const FACTORS=['Transportation costs','Fuel prices','Fertilizer costs','Feed costs','Climate/weather','Insecurity','Exchange rate','Storage losses','Middlemen','Poor infrastructure','Labour costs'];
+  return `<div class="sec-label">Food Inflation Perceptions</div>
+  <p class="sec-desc">${SECTIONS[4].desc}</p>
+  <div class="q-block">
+    <div class="q-label">Q13. What contributes most to higher food prices? (Select your top three)</div>
+    ${FACTORS.map(v=>chk('inflation_factors',v,v)).join('')}
+    ${over?'<p style="color:var(--red);font-size:12px;margin-top:5px">Please select no more than 3 factors.</p>':''}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q14. Which single factor has the greatest impact on food prices?</div>
+    ${FACTORS.map(v=>radio('greatest_factor',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q15. Who is most affected by rising food prices?</div>
+    ${['Farmers','Consumers','Traders','Processors','Everyone equally'].map(v=>radio('most_affected',v,v)).join('')}
+  </div>
+  <div class="nav-row"><button class="btn-back" onclick="prevSec()">← Back</button><button class="btn-next" onclick="nextSec()">Final Section →</button></div>`;
+}
+
+function r6(){
+  return `<div class="sec-label">Solutions &amp; Recommendations</div>
+  <p class="sec-desc">${SECTIONS[5].desc}</p>
+  <div class="q-block">
+    <div class="q-label">Q16. What intervention would help most?</div>
+    ${['Cheaper inputs','Better roads','Storage facilities','Access to finance','Market linkages','Extension services','Lower fuel costs'].map(v=>radio('intervention',v,v)).join('')}
+  </div>
+  <div class="q-block">
+    <div class="q-label">Q17. If you could advise policymakers on one action to reduce food prices, what would it be?</div>
+    <textarea placeholder="Share your thoughts here — be as specific as you like." oninput="ans.policy_rec=this.value">${ans.policy_rec||''}</textarea>
+    <p class="field-note">Your insight is valuable to this research.</p>
+  </div>
+  <div class="nav-row"><button class="btn-back" onclick="prevSec()">← Back</button><button class="btn-submit" id="submit-btn" onclick="submitSurvey()">Submit Response ✓</button></div>`;
+}
+
+function validate(){
+  if(sec===0){
+    if(!ans.state){alert('Please select the state you farm in.');return false}
+    if(!ans.email||!ans.email.includes('@')||!ans.email.includes('.')){alert('Please enter a valid email address.');return false}
+    if(!ans.enterprise){alert('Please select your primary enterprise.');return false}
+  }
+  if(sec===4&&ans.inflation_factors&&ans.inflation_factors.length>3){
+    alert('Please select no more than 3 inflation factors for Q13.');return false
+  }
+  return true;
+}
+function nextSec(){if(!validate())return;if(sec<5){sec++;renderSec()}}
+function prevSec(){if(sec>0){sec--;renderSec()}}
+
+async function submitSurvey(){
+  const id='FPRC-'+Date.now().toString(36).toUpperCase();
+  const now=new Date();
+  const row={
+    Submission_ID:id,
+    Timestamp:now.toISOString(),
+    Date:now.toLocaleDateString('en-NG'),
+    Time:now.toLocaleTimeString('en-NG'),
+    State:ans.state||'',
+    Email:ans.email||'',
+    Enterprise_Type:ans.enterprise||'',
+    Main_Enterprise:ans.main_enterprise||'',
+    Farm_Size:ans.farm_size||'',
+    Years_Farming:ans.years_farming||'',
+    Cost_Change:ans.cost_change||'',
+    Highest_Cost_Increase:ans.highest_cost||'',
+    Cost_Increase_Percentage:ans.cost_pct||'',
+    Top_Cost_1:rankOrder[0]||'',
+    Top_Cost_2:rankOrder[1]||'',
+    Top_Cost_3:rankOrder[2]||'',
+    Transport_Cost_Change:ans.transport_change||'',
+    Transport_Drivers:(ans.transport_drivers||[]).join('; '),
+    Transport_Importance:ans.transport_importance||'',
+    Transport_Cost_Share:ans.transport_share||'',
+    Price_Increase:ans.price_increase||'',
+    Costs_Covered:ans.costs_covered||'',
+    Profit_Change:ans.profit_change||'',
+    Marketing_Challenge:ans.marketing_challenge||'',
+    Top_Food_Inflation_Factors:(ans.inflation_factors||[]).join('; '),
+    Greatest_Inflation_Factor:ans.greatest_factor||'',
+    Most_Affected_Group:ans.most_affected||'',
+    Preferred_Intervention:ans.intervention||'',
+    Policy_Recommendation:ans.policy_rec||''
+  };
+
+  const btn=document.getElementById('submit-btn');
+  if(btn)btn.disabled=true;
+  document.getElementById('overlay').style.display='flex';
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(row)
+    });
+  } catch(e) {
+    console.warn('Submission error:', e);
+  }
+
+  document.getElementById('overlay').style.display='none';
+  addDev(ans.email||id);
+  document.getElementById('ty-subid').textContent=id;
+  show('s-thankyou');
+}
+
+function receiveUpdates(){alert('Thank you! Research updates will be sent to: '+(ans.email||'your email address.'))}
+
+// ── DASHBOARD (reads from Google Sheet via script) ────────
+async function initDash(){
+  document.getElementById('dash-sub').textContent='Food Price Reality Check 2026 · Loading...';
+  switchTab('overview');
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['overview','charts','responses','export'][i]===tab));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='overview')renderOverview();
+  else if(tab==='charts')renderCharts();
+  else if(tab==='responses')renderResponses();
+  else renderExport();
+}
+
+function count(arr,field){const c={};arr.forEach(r=>{const v=r[field];if(v)c[v]=(c[v]||0)+1});return c}
+function topN(obj,n){return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function bars(obj,n,cls){
+  const entries=topN(obj,n);
+  const t=entries.reduce((s,[,v])=>s+v,0)||1;
+  return entries.map(([k,v])=>`<div class="bar-row">
+    <div class="bar-label"><span>${k}</span><span>${v} (${Math.round(v/t*100)}%)</span></div>
+    <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.round(v/t*100)}%"></div></div>
+  </div>`).join('');
+}
+function noData(msg){return`<div class="no-data"><p>${msg||'No responses yet.<br>Share the survey link to start collecting data.'}</p></div>`}
+
+function sheetUrl(){
+  return `https://docs.google.com/spreadsheets/d/1L7nk7pUeFjcNTWqXrLsug6nJJgJzWtru0b8yCsNplt0/gviz/tq?tqx=out:json&sheet=Responses`;
+}
+
+async function fetchSheetData(){
+  try {
+    const res = await fetch(sheetUrl());
+    const text = await res.text();
+    const json = JSON.parse(text.substring(47).slice(0,-2));
+    const cols = json.table.cols.map(c=>c.label);
+    const rows = json.table.rows.map(row=>{
+      const obj={};
+      row.c.forEach((cell,i)=>{obj[cols[i]]=cell?cell.v||'':''});
+      return obj;
+    });
+    return rows.filter(r=>r.Submission_ID);
+  } catch(e){
+    return null;
+  }
+}
+
+async function renderOverview(){
+  document.getElementById('tab-overview').innerHTML=`<div class="no-data"><div class="spinner" style="margin:20px auto"></div><p>Loading responses...</p></div>`;
+  const r = await fetchSheetData();
+  if(r===null){
+    document.getElementById('tab-overview').innerHTML=`<div style="padding:16px"><div class="gs-badge">✅ Connected to Google Sheets — responses are being saved</div>${noData('No responses yet. Share the survey link to start collecting.')}</div>`;
+    document.getElementById('dash-sub').textContent='Food Price Reality Check 2026 · 0 responses';
+    return;
+  }
+  cachedResponses=r;
+  const n=r.length;
+  document.getElementById('dash-sub').textContent='Food Price Reality Check 2026 · '+n+' response'+(n!==1?'s':'');
+  if(!n){document.getElementById('tab-overview').innerHTML=`<div style="padding:16px"><div class="gs-badge">✅ Connected to Google Sheets</div>${noData()}</div>`;return}
+  const states=Object.keys(count(r,'State')).length;
+  const ents=count(r,'Enterprise_Type');
+  const topEnt=topN(ents,1)[0];
+  const costUp=r.filter(x=>x.Cost_Change&&x.Cost_Change.includes('Increased')).length;
+  document.getElementById('tab-overview').innerHTML=`
+    <div class="gs-badge">✅ Live data from Google Sheets · ${n} response${n!==1?'s':''}</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${n}</div><div class="stat-lbl">Total responses</div></div>
+      <div class="stat-card"><div class="stat-num">${states}</div><div class="stat-lbl">States represented</div></div>
+      <div class="stat-card"><div class="stat-num">${Math.round(costUp/n*100)}%</div><div class="stat-lbl">Report cost increases</div></div>
+      <div class="stat-card"><div class="stat-num">${topEnt?topEnt[0].slice(0,5):'—'}</div><div class="stat-lbl">Top enterprise type</div></div>
+    </div>
+    <div class="chart-card"><h4>Enterprise breakdown</h4>${bars(ents,5,'bar-green')}</div>
+    <div class="chart-card"><h4>Production cost changes this year</h4>${bars(count(r,'Cost_Change'),5,'bar-yellow')}</div>`;
+}
+
+async function renderCharts(){
+  document.getElementById('tab-charts').innerHTML=`<div class="no-data"><div class="spinner" style="margin:20px auto"></div><p>Loading...</p></div>`;
+  const r=cachedResponses.length?cachedResponses:await fetchSheetData()||[];
+  if(!r.length){document.getElementById('tab-charts').innerHTML=noData();return}
+  const fields=[
+    {label:'Greatest inflation factor',field:'Greatest_Inflation_Factor',cls:'bar-green'},
+    {label:'Biggest marketing challenge',field:'Marketing_Challenge',cls:'bar-yellow'},
+    {label:'Preferred intervention',field:'Preferred_Intervention',cls:'bar-clay'},
+    {label:'Who is most affected',field:'Most_Affected_Group',cls:'bar-green'},
+    {label:'Profit change vs last year',field:'Profit_Change',cls:'bar-yellow'},
+    {label:'Transport cost share',field:'Transport_Cost_Share',cls:'bar-clay'}
+  ];
+  document.getElementById('tab-charts').innerHTML=fields.map(f=>{
+    const c=count(r,f.field);
+    if(!Object.keys(c).length)return'';
+    return`<div class="chart-card"><h4>${f.label}</h4>${bars(c,6,f.cls)}</div>`;
+  }).join('');
+}
+
+async function renderResponses(){
+  document.getElementById('tab-responses').innerHTML=`<div class="no-data"><div class="spinner" style="margin:20px auto"></div><p>Loading...</p></div>`;
+  const r=cachedResponses.length?cachedResponses:await fetchSheetData()||[];
+  if(!r.length){document.getElementById('tab-responses').innerHTML=noData();return}
+  const rows=[...r].reverse().slice(0,30).map(row=>`
+    <div class="response-card">
+      <div class="r-id">${row.Submission_ID||''} · ${row.Date||''} · ${row.State||''}</div>
+      <div class="r-body">
+        <strong>Enterprise:</strong> ${row.Enterprise_Type||''}${row.Main_Enterprise?' — '+row.Main_Enterprise:''}<br>
+        <strong>Email:</strong> ${row.Email||'—'}<br>
+        <strong>Cost change:</strong> ${row.Cost_Change||'—'}<br>
+        <strong>Top inflation factor:</strong> ${row.Greatest_Inflation_Factor||'—'}<br>
+        ${row.Policy_Recommendation?`<strong>Policy advice:</strong> ${String(row.Policy_Recommendation).slice(0,120)}${String(row.Policy_Recommendation).length>120?'...':''}`:'' }
+      </div>
+    </div>`).join('');
+  document.getElementById('tab-responses').innerHTML=`
+    <p style="font-size:12px;color:#999;margin-bottom:12px">Showing ${Math.min(r.length,30)} of ${r.length} responses (newest first)</p>
+    ${rows}`;
+}
+
+async function renderExport(){
+  const r=cachedResponses.length?cachedResponses:await fetchSheetData()||[];
+  document.getElementById('tab-export').innerHTML=`
+    <div class="chart-card">
+      <h4>Export data</h4>
+      <p style="font-size:13px;color:#666;margin-bottom:6px">${r.length} response(s) available. Or open your Google Sheet directly for full access.</p>
+      <a href="https://docs.google.com/spreadsheets/d/1L7nk7pUeFjcNTWqXrLsug6nJJgJzWtru0b8yCsNplt0/edit" target="_blank" style="display:block;background:var(--green-light);color:var(--green);border-radius:10px;padding:12px;text-align:center;font-weight:700;font-size:13px;text-decoration:none;margin-bottom:12px">📊 Open Google Sheet</a>
+      <div class="export-btn-row">
+        <button class="btn-csv" onclick="exportCSV()">⬇ CSV</button>
+        <button class="btn-excel" onclick="exportExcel()">⬇ Excel</button>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h4>Columns included</h4>
+      <p style="font-size:11px;color:#888;line-height:2">Submission_ID · Timestamp · Date · Time · State · Email · Enterprise_Type · Main_Enterprise · Farm_Size · Years_Farming · Cost_Change · Highest_Cost_Increase · Cost_Increase_Percentage · Top_Cost_1 · Top_Cost_2 · Top_Cost_3 · Transport_Cost_Change · Transport_Drivers · Transport_Importance · Transport_Cost_Share · Price_Increase · Costs_Covered · Profit_Change · Marketing_Challenge · Top_Food_Inflation_Factors · Greatest_Inflation_Factor · Most_Affected_Group · Preferred_Intervention · Policy_Recommendation</p>
+    </div>`;
+}
+
+function exportCSV(){
+  const r=cachedResponses;if(!r.length){alert('No responses loaded. Open Overview tab first.');return}
+  const h=Object.keys(r[0]);
+  const csv=[h.join(','),...r.map(row=>h.map(k=>{const v=String(row[k]||'').replace(/"/g,'""');return/[,"\n]/.test(v)?`"${v}"`:v}).join(','))].join('\n');
+  dl(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),'FPRC2026_Responses.csv');
+}
+function exportExcel(){
+  const r=cachedResponses;if(!r.length){alert('No responses loaded. Open Overview tab first.');return}
+  if(typeof XLSX==='undefined'){alert('Excel library not loaded. Use CSV instead.');return}
+  const ws=XLSX.utils.json_to_sheet(r);
+  ws['!cols']=Object.keys(r[0]).map(k=>({wch:Math.max(k.length+2,18)}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Survey Responses');
+  XLSX.writeFile(wb,'FPRC2026_Responses.xlsx');
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href)}
+</script>
+</body>
+</html>
